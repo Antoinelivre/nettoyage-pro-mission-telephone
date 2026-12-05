@@ -7,48 +7,59 @@
     <style>
         body {
             font-family: Arial, sans-serif;
-            text-align: center;
-            background-color: #f0f8ff;
+            background-color: #f0f0f0;
             margin: 0;
             padding: 20px;
+            text-align: center;
+        }
+        h1 {
+            color: #333;
         }
         #voiture {
             display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 20px;
+            flex-direction: column;
+            align-items: center;
             margin: 20px auto;
-            max-width: 800px;
+            max-width: 600px;
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
         }
         .zone {
-            width: 200px;
-            height: 150px;
-            background-color: #d3d3d3;
-            border-radius: 10px;
+            width: 100%;
+            height: 100px;
+            margin: 10px 0;
+            background-color: #e0e0e0;
+            border-radius: 5px;
             position: relative;
             cursor: pointer;
-            transition: background-color 0.3s;
-        }
-        .zone:hover {
-            background-color: #a9a9a9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: #666;
         }
         .tache {
             position: absolute;
-            width: 30px;
-            height: 30px;
-            background-color: #000;
+            width: 20px;
+            height: 20px;
+            background-color: #555;
             border-radius: 50%;
-            cursor: pointer;
         }
-        #inventaire {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
+        .objet-cache {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background-color: orange;
+            border-radius: 50%;
+        }
+        #outils {
             margin: 20px 0;
-            flex-wrap: wrap;
         }
         button {
             padding: 10px 15px;
+            margin: 5px;
             background-color: #4CAF50;
             color: white;
             border: none;
@@ -60,209 +71,208 @@
             background-color: #cccccc;
             cursor: not-allowed;
         }
-        button:hover:not(:disabled) {
-            background-color: #45a049;
-        }
-        #score, #niveau, #temps, #message {
-            margin: 10px;
+        #score-temps {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
             font-size: 18px;
             font-weight: bold;
         }
         #message {
-            color: #d32f2f;
-            min-height: 24px;
+            margin: 20px 0;
+            font-weight: bold;
+            color: #d9534f;
         }
-        #objet-trouve {
-            color: #388e3c;
-            font-style: italic;
+        #recommencer {
+            background-color: #5bc0de;
         }
     </style>
 </head>
 <body>
     <h1>🚗 Nettoyage Pro : Mission Téléphone 📱</h1>
-    <div id="niveau">Niveau : <span id="niveau-value">1</span></div>
-    <div id="score">Score : <span id="score-value">0</span></div>
-    <div id="temps">Temps restant : <span id="temps-value">30</span>s</div>
+    <p>Nettoie ta voiture pour retrouver ton téléphone !</p>
+
+    <div id="score-temps">
+        <div>Score : <span id="score">0</span></div>
+        <div>Temps : <span id="temps">30</span>s</div>
+        <div>Niveau : <span id="niveau">1</span></div>
+    </div>
+
     <div id="message"></div>
-    <div id="objet-trouve"></div>
+
     <div id="voiture">
-        <div class="zone" id="sieges-avant" onclick="nettoyerZone('sieges-avant')">
-            <div class="tache" style="top: 20px; left: 30px;"></div>
-            <div class="tache" style="top: 80px; left: 150px;"></div>
+        <div class="zone" id="sieges-avant">
+            Sièges avant
         </div>
-        <div class="zone" id="tableau-de-bord" onclick="nettoyerZone('tableau-de-bord')">
-            <div class="tache" style="top: 50px; left: 50px;"></div>
+        <div class="zone" id="tableau-de-bord">
+            Tableau de bord
         </div>
-        <div class="zone" id="coffre" onclick="nettoyerZone('coffre')">
-            <div class="tache" style="top: 30px; left: 80px;"></div>
-            <div class="tache" style="top: 100px; left: 120px;"></div>
+        <div class="zone" id="coffre">
+            Coffre
         </div>
-        <div class="zone" id="sol" onclick="nettoyerZone('sol')">
-            <div class="tache" style="top: 60px; left: 40px;"></div>
-            <div class="tache" style="top: 90px; left: 160px;"></div>
+        <div class="zone" id="sol">
+            Sol
         </div>
     </div>
-    <div id="inventaire">
-        <button id="chiffon" onclick="utiliserOutil('chiffon')">Chiffon (10 pts)</button>
-        <button id="eponge" onclick="utiliserOutil('eponge')" disabled>Éponge (20 pts)</button>
-        <button id="lingette" onclick="utiliserOutil('lingette')" disabled>Lingette (30 pts)</button>
-        <button id="aspirateur" onclick="utiliserOutil('aspirateur')" disabled>Aspirateur (50 pts)</button>
+
+    <div id="outils">
+        <button onclick="utiliserOutil('chiffon')">Chiffon (Niveau 1)</button>
+        <button onclick="utiliserOutil('eponge')" disabled>Éponge (Niveau 2)</button>
+        <button onclick="utiliserOutil('lingette')" disabled>Lingette désinfectante (Niveau 3)</button>
+        <button onclick="utiliserOutil('aspirateur')" disabled>Aspirateur (Niveau 4)</button>
     </div>
+
     <button id="recommencer" onclick="recommencer()">Recommencer</button>
-    
+
     <script>
         // Variables globales
         let score = 0;
         let tempsRestant = 30;
         let niveau = 1;
         let objetsTrouves = 0;
-        let outilActif = null;
-        let intervalTemps;
-        let objetsCaches = ["ticket", "clé USB", "mouchoir", "pièce", "téléphone"];
-        
+        let intervalleTemps;
+        let objetsCaches = ["sieges-avant", "tableau-de-bord", "coffre", "sol"];
+        let outilsDisponibles = {
+            chiffon: { cout: 1, niveau: 1 },
+            eponge: { cout: 1.5, niveau: 2 },
+            lingette: { cout: 2, niveau: 3 },
+            aspirateur: { cout: 4, niveau: 4 }
+        };
+
         // Initialisation
         document.addEventListener('DOMContentLoaded', function() {
-            afficherScore();
-            demarrerCompteARebours();
-            
-            // Placer des objets aléatoires
-            placerObjetsCaches();
+            afficherScoreTemps();
+            afficherZones();
+            lancerTimer();
         });
-        
-        // Démarrer le compte à rebours
-        function demarrerCompteARebours() {
-            intervalTemps = setInterval(function() {
-                tempsRestant--;
-                document.getElementById('temps-value').textContent = tempsRestant;
+
+        // Afficher les zones avec des taches aléatoires
+        function afficherZones() {
+            for (let zoneId of ["sieges-avant", "tableau-de-bord", "coffre", "sol"]) {
+                let zone = document.getElementById(zoneId);
+                zone.innerHTML = zone.innerHTML.replace('<div class="tache"></div>', '');
                 
-                if (tempsRestant <= 0) {
-                    clearInterval(intervalTemps);
-                    document.getElementById('message').textContent = "Temps écoulé ! Game Over.";
-                    desactiverOutils();
-                }
-            }, 1000);
-        }
-        
-        // Nettoyer une zone
-        function nettoyerZone(zoneId) {
-            if (tempsRestant <= 0) return;
-            
-            const zone = document.getElementById(zoneId);
-            const taches = zone.querySelectorAll('.tache');
-            
-            if (taches.length === 0) {
-                document.getElementById('message').textContent = "Plus de taches ici !";
-                return;
-            }
-            
-            // Nettoyer toutes les taches de la zone
-            taches.forEach(tache => tache.remove());
-            
-            // Ajouter des points
-            score += taches.length * 10;
-            afficherScore();
-            document.getElementById('message').textContent = `Zone ${zoneId.replace('-', ' ')} nettoyée ! +${taches.length * 10} pts.`;
-            
-            // Vérifier si un objet est caché ici
-            verifierObjetCache(zoneId);
-            
-            // Déblocage de niveau
-            if (score >= 50 && niveau === 1) {
-                niveau = 2;
-                document.getElementById('niveau-value').textContent = niveau;
-                document.getElementById('eponge').disabled = false;
-                document.getElementById('message').textContent = "Niveau 2 débloqué ! Éponge disponible.";
-            }
-            if (objetsTrouves >= 2 && niveau === 2) {
-                niveau = 3;
-                document.getElementById('niveau-value').textContent = niveau;
-                document.getElementById('lingette').disabled = false;
-                document.getElementById('message').textContent = "Niveau 3 débloqué ! Lingette disponible.";
-            }
-            if (score >= 150 && niveau === 3) {
-                niveau = 4;
-                document.getElementById('niveau-value').textContent = niveau;
-                document.getElementById('aspirateur').disabled = false;
-                document.getElementById('message').textContent = "Niveau 4 débloqué ! Aspirateur disponible.";
-            }
-        }
-        
-        // Utiliser un outil
-        function utiliserOutil(outil) {
-            outilActif = outil;
-            
-            // Désactiver tous les boutons
-            document.querySelectorAll('#inventaire button').forEach(btn => btn.disabled = true);
-            document.getElementById(outil).disabled = false;
-            
-            // Réactiver après 1 seconde
-            setTimeout(() => {
-                document.querySelectorAll('#inventaire button').forEach(btn => btn.disabled = false);
-                outilActif = null;
-            }, 1000);
-        }
-        
-        // Vérifier si un objet est caché dans une zone
-        function verifierObjetCache(zoneId) {
-            const objetsRestants = objetsCaches.filter(obj => obj !== "téléphone");
-            if (objetsRestants.length === 0) return;
-            
-            const chance = Math.random();
-            if (chance < 0.3) { // 30% de chance de trouver un objet
-                const objet = objetsRestants[Math.floor(Math.random() * objetsRestants.length)];
-                objetsCaches.splice(objetsCaches.indexOf(objet), 1);
-                objetsTrouves++;
-                document.getElementById('objet-trouve').textContent = `Objet trouvé : ${objet} !`;
-                
-                if (objet === "téléphone") {
-                    clearInterval(intervalTemps);
-                    document.getElementById('message').textContent = "Félicitations ! Tu as retrouvé ton téléphone ! 🎉";
-                    desactiverOutils();
-                }
-            }
-        }
-        
-        // Placer des objets aléatoires dans les zones
-        function placerObjetsCaches() {
-            const zones = ['sieges-avant', 'tableau-de-bord', 'coffre', 'sol'];
-            zones.forEach(zoneId => {
-                const zone = document.getElementById(zoneId);
-                if (Math.random() < 0.4) { // 40% de chance qu'un objet soit caché ici
-                    const objet = objetsCaches[Math.floor(Math.random() * objetsCaches.length)];
-                    const tache = document.createElement('div');
+                // Ajouter 5 à 10 taches aléatoires
+                let nbTaches = Math.floor(Math.random() * 6) + 5;
+                for (let i = 0; i < nbTaches; i++) {
+                    let tache = document.createElement('div');
                     tache.className = 'tache';
-                    tache.style.backgroundColor = '#ff5722';
-                    tache.onclick = function(e) {
-                        e.stopPropagation();
-                        objetsCaches.splice(objetsCaches.indexOf(objet), 1);
-                        objetsTrouves++;
-                        document.getElementById('objet-trouve').textContent = `Objet trouvé : ${objet} !`;
-                        tache.remove();
-                        
-                        if (objet === "téléphone") {
-                            clearInterval(intervalTemps);
-                            document.getElementById('message').textContent = "Félicitations ! Tu as retrouvé ton téléphone ! 🎉";
-                            desactiverOutils();
-                        }
-                    };
+                    tache.style.left = Math.random() * 90 + '%';
+                    tache.style.top = Math.random() * 90 + '%';
                     zone.appendChild(tache);
                 }
-            });
+
+                // Ajouter un objet caché (10% de chance)
+                if (Math.random() < 0.1 && objetsCaches.includes(zoneId)) {
+                    let objet = document.createElement('div');
+                    objet.className = 'objet-cache';
+                    objet.style.left = Math.random() * 80 + '%';
+                    objet.style.top = Math.random() * 80 + '%';
+                    zone.appendChild(objet);
+                    objetsCaches.splice(objetsCaches.indexOf(zoneId), 1);
+                }
+            }
         }
-        
-        // Afficher le score
-        function afficherScore() {
-            document.getElementById('score-value').textContent = score;
+
+        // Nettoyer une zone
+        function nettoyerZone(zoneId) {
+            let zone = document.getElementById(zoneId);
+            let taches = zone.getElementsByClassName('tache');
+            let objets = zone.getElementsByClassName('objet-cache');
+
+            // Supprimer les taches
+            while (taches.length > 0) {
+                taches[0].remove();
+            }
+
+            // Vérifier si un objet caché est trouvé
+            if (objets.length > 0) {
+                objets[0].remove();
+                objetsTrouves++;
+                score += 50;
+                document.getElementById('message').textContent = "Tu as trouvé un indice ! 🎉";
+                setTimeout(() => {
+                    document.getElementById('message').textContent = "";
+                }, 2000);
+
+                // Vérifier si tous les objets sont trouvés
+                if (objetsTrouves >= 4) {
+                    setTimeout(() => {
+                        alert("🎉 Félicitations ! Tu as retrouvé ton téléphone dans la voiture ! 📱\nScore final : " + score);
+                    }, 500);
+                }
+            }
+
+            score += 10;
+            afficherScoreTemps();
         }
-        
-        // Désactiver les outils
-        function desactiverOutils() {
-            document.querySelectorAll('#inventaire button').forEach(btn => btn.disabled = true);
+
+        // Utiliser un outil
+        function utiliserOutil(outil) {
+            // Désactiver l'outil après utilisation
+            event.target.disabled = true;
+
+            // Nettoyer toutes les zones avec l'outil
+            for (let zoneId of ["sieges-avant", "tableau-de-bord", "coffre", "sol"]) {
+                nettoyerZone(zoneId);
+            }
+
+            // Passer au niveau suivant si possible
+            if (niveau < 4) {
+                niveau++;
+                afficherScoreTemps();
+                activerOutilSuivant();
+            }
         }
-        
+
+        // Activer l'outil suivant
+        function activerOutilSuivant() {
+            let outils = Object.keys(outilsDisponibles);
+            for (let i = 0; i < outils.length; i++) {
+                if (outilsDisponibles[outils[i]].niveau === niveau + 1) {
+                    document.querySelector(`button[onclick="utiliserOutil('${outils[i]}')"]`).disabled = false;
+                    break;
+                }
+            }
+        }
+
+        // Mettre à jour l'affichage du score et du temps
+        function afficherScoreTemps() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('temps').textContent = tempsRestant;
+            document.getElementById('niveau').textContent = niveau;
+        }
+
+        // Lancer le timer
+        function lancerTimer() {
+            intervalleTemps = setInterval(() => {
+                tempsRestant--;
+                afficherScoreTemps();
+
+                if (tempsRestant <= 0) {
+                    clearInterval(intervalleTemps);
+                    document.getElementById('message').textContent = "Temps écoulé ! 😢";
+                }
+            }, 1000);
+        }
+
         // Recommencer le jeu
         function recommencer() {
-            location.reload();
+            score = 0;
+            tempsRestant = 30;
+            niveau = 1;
+            objetsTrouves = 0;
+            document.getElementById('message').textContent = "";
+            afficherScoreTemps();
+            afficherZones();
+            clearInterval(intervalleTemps);
+            lancerTimer();
+            
+            // Réactiver les outils de base
+            document.querySelectorAll('#outils button').forEach(btn => {
+                btn.disabled = false;
+            });
+            document.querySelector(`button[onclick="utiliserOutil('chiffon')"]`).disabled = false;
         }
     </script>
 </body>
