@@ -12,268 +12,189 @@
             padding: 20px;
             text-align: center;
         }
-        h1 {
-            color: #333;
-        }
         #voiture {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin: 20px auto;
-            max-width: 600px;
-            background-color: #fff;
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 300px;
+            height: 300px;
+            margin: 0 auto;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect x="50" y="50" width="200" height="150" fill="%23d4af37" rx="10"/><rect x="70" y="70" width="60" height="40" fill="%23ffffff" rx="5"/><rect x="170" y="70" width="60" height="40" fill="%23ffffff" rx="5"/><rect x="50" y="220" width="200" height="30" fill="%23333333"/><circle cx="100" cy="250" r="10" fill="%23000000"/><circle cx="200" cy="250" r="10" fill="%23000000"/></svg>');
+            background-size: contain;
+            position: relative;
         }
         .zone {
-            width: 100%;
-            height: 100px;
-            margin: 10px 0;
-            background-color: #e0e0e0;
-            border-radius: 5px;
-            position: relative;
+            position: absolute;
+            width: 60px;
+            height: 40px;
             cursor: pointer;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-weight: bold;
-            color: #666;
         }
+        #sieges-avant { top: 70px; left: 70px; }
+        #sieges-arriere { top: 120px; left: 70px; }
+        #tableau-de-bord { top: 70px; left: 170px; }
+        #sol { top: 220px; left: 50px; width: 200px; }
         .tache {
-            position: absolute;
-            width: 20px;
-            height: 20px;
+            width: 100%;
+            height: 100%;
             background-color: #555;
-            border-radius: 50%;
-        }
-        .objet-cache {
+            border-radius: 5px;
             position: absolute;
-            width: 15px;
-            height: 15px;
-            background-color: orange;
-            border-radius: 50%;
         }
-        #outils {
-            margin: 20px 0;
+        .tache.sale { background-color: #8b4513; }
+        .tache.cachee { background-color: orange; display: none; }
+        #inventaire {
+            margin-top: 20px;
         }
         button {
             padding: 10px 15px;
             margin: 5px;
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            border-radius: 5px;
             cursor: pointer;
-            font-size: 14px;
         }
-        button:disabled {
-            background-color: #cccccc;
-            cursor: not-allowed;
-        }
-        #score-temps {
-            display: flex;
-            justify-content: space-around;
-            margin: 20px 0;
-            font-size: 18px;
+        #score, #niveau, #timer {
+            margin: 10px;
             font-weight: bold;
         }
-        #message {
-            margin: 20px 0;
-            font-weight: bold;
-            color: #d9534f;
-        }
-        #recommencer {
-            background-color: #5bc0de;
+        #telephone-cache {
+            position: absolute;
+            width: 20px;
+            height: 30px;
+            background-color: green;
+            top: 150px;
+            left: 140px;
+            display: none;
         }
     </style>
 </head>
 <body>
-    <h1>🚗 Nettoyage Pro : Mission Téléphone 📱</h1>
-    <p>Nettoie ta voiture pour retrouver ton téléphone !</p>
-
-    <div id="score-temps">
-        <div>Score : <span id="score">0</span></div>
-        <div>Temps : <span id="temps">30</span>s</div>
-        <div>Niveau : <span id="niveau">1</span></div>
-    </div>
-
-    <div id="message"></div>
-
+    <h1>Nettoyage Pro : Mission Téléphone</h1>
     <div id="voiture">
-        <div class="zone" id="sieges-avant">
-            Sièges avant
-        </div>
-        <div class="zone" id="tableau-de-bord">
-            Tableau de bord
-        </div>
-        <div class="zone" id="coffre">
-            Coffre
-        </div>
-        <div class="zone" id="sol">
-            Sol
-        </div>
+        <div class="zone" id="sieges-avant"></div>
+        <div class="zone" id="sieges-arriere"></div>
+        <div class="zone" id="tableau-de-bord"></div>
+        <div class="zone" id="sol"></div>
+        <div id="telephone-cache"></div>
     </div>
-
-    <div id="outils">
-        <button onclick="utiliserOutil('chiffon')">Chiffon (Niveau 1)</button>
-        <button onclick="utiliserOutil('eponge')" disabled>Éponge (Niveau 2)</button>
-        <button onclick="utiliserOutil('lingette')" disabled>Lingette désinfectante (Niveau 3)</button>
-        <button onclick="utiliserOutil('aspirateur')" disabled>Aspirateur (Niveau 4)</button>
+    <div id="score">Score : 0</div>
+    <div id="niveau">Niveau : 1</div>
+    <div id="timer">Temps : 60</div>
+    <div id="inventaire">
+        <button onclick="utiliserOutil('chiffon')">Chiffon (1 tache)</button>
+        <button onclick="utiliserOutil('eponge')" disabled>Éponge (2 taches)</button>
+        <button onclick="utiliserOutil('lingette')" disabled>Lingette (1 tache + désinfecté)</button>
+        <button onclick="utiliserOutil('aspirateur')" disabled>Aspirateur (toutes les taches d'une zone)</button>
     </div>
-
-    <button id="recommencer" onclick="recommencer()">Recommencer</button>
+    <button onclick="recommencer()">Recommencer</button>
 
     <script>
-        // Variables globales
         let score = 0;
-        let tempsRestant = 30;
         let niveau = 1;
-        let objetsTrouves = 0;
-        let intervalleTemps;
-        let objetsCaches = ["sieges-avant", "tableau-de-bord", "coffre", "sol"];
-        let outilsDisponibles = {
-            chiffon: { cout: 1, niveau: 1 },
-            eponge: { cout: 1.5, niveau: 2 },
-            lingette: { cout: 2, niveau: 3 },
-            aspirateur: { cout: 4, niveau: 4 }
+        let temps = 60;
+        let telephoneTrouve = false;
+        let outils = {
+            chiffon: { cout: 1, active: true },
+            eponge: { cout: 2, active: false },
+            lingette: { cout: 3, active: false },
+            aspirateur: { cout: 5, active: false }
         };
 
-        // Initialisation
-        document.addEventListener('DOMContentLoaded', function() {
-            afficherScoreTemps();
-            afficherZones();
-            lancerTimer();
-        });
-
-        // Afficher les zones avec des taches aléatoires
-        function afficherZones() {
-            for (let zoneId of ["sieges-avant", "tableau-de-bord", "coffre", "sol"]) {
-                let zone = document.getElementById(zoneId);
-                zone.innerHTML = zone.innerHTML.replace('<div class="tache"></div>', '');
+        // Créer des taches sales
+        function creerTaches() {
+            document.querySelectorAll('.zone').forEach(zone => {
+                const taches = zone.querySelectorAll('.tache');
+                taches.forEach(tache => tache.remove());
                 
-                // Ajouter 5 à 10 taches aléatoires
-                let nbTaches = Math.floor(Math.random() * 6) + 5;
+                const nbTaches = Math.floor(Math.random() * 3) + 1;
                 for (let i = 0; i < nbTaches; i++) {
-                    let tache = document.createElement('div');
-                    tache.className = 'tache';
-                    tache.style.left = Math.random() * 90 + '%';
-                    tache.style.top = Math.random() * 90 + '%';
+                    const tache = document.createElement('div');
+                    tache.className = 'tache sale';
                     zone.appendChild(tache);
                 }
+            });
 
-                // Ajouter un objet caché (10% de chance)
-                if (Math.random() < 0.1 && objetsCaches.includes(zoneId)) {
-                    let objet = document.createElement('div');
-                    objet.className = 'objet-cache';
-                    objet.style.left = Math.random() * 80 + '%';
-                    objet.style.top = Math.random() * 80 + '%';
-                    zone.appendChild(objet);
-                    objetsCaches.splice(objetsCaches.indexOf(zoneId), 1);
-                }
-            }
+            // Placer le téléphone caché aléatoirement
+            const zones = ['sieges-avant', 'sieges-arriere', 'tableau-de-bord', 'sol'];
+            const zoneAleatoire = zones[Math.floor(Math.random() * zones.length)];
+            const zone = document.getElementById(zoneAleatoire);
+            const telephone = document.getElementById('telephone-cache');
+            telephone.style.display = 'block';
+            telephone.style.top = zone.offsetTop + 50 + 'px';
+            telephone.style.left = zone.offsetLeft + 140 + 'px';
         }
 
-        // Nettoyer une zone
-        function nettoyerZone(zoneId) {
-            let zone = document.getElementById(zoneId);
-            let taches = zone.getElementsByClassName('tache');
-            let objets = zone.getElementsByClassName('objet-cache');
-
-            // Supprimer les taches
-            while (taches.length > 0) {
-                taches[0].remove();
-            }
-
-            // Vérifier si un objet caché est trouvé
-            if (objets.length > 0) {
-                objets[0].remove();
-                objetsTrouves++;
-                score += 50;
-                document.getElementById('message').textContent = "Tu as trouvé un indice ! 🎉";
-                setTimeout(() => {
-                    document.getElementById('message').textContent = "";
-                }, 2000);
-
-                // Vérifier si tous les objets sont trouvés
-                if (objetsTrouves >= 4) {
-                    setTimeout(() => {
-                        alert("🎉 Félicitations ! Tu as retrouvé ton téléphone dans la voiture ! 📱\nScore final : " + score);
-                    }, 500);
-                }
-            }
-
-            score += 10;
-            afficherScoreTemps();
-        }
-
-        // Utiliser un outil
+        // Nettoyer une zone avec un outil
         function utiliserOutil(outil) {
-            // Désactiver l'outil après utilisation
-            event.target.disabled = true;
+            if (outils[outil].active === false) return;
 
-            // Nettoyer toutes les zones avec l'outil
-            for (let zoneId of ["sieges-avant", "tableau-de-bord", "coffre", "sol"]) {
-                nettoyerZone(zoneId);
-            }
+            const zones = document.querySelectorAll('.zone');
+            let zonesNettoyees = 0;
 
-            // Passer au niveau suivant si possible
-            if (niveau < 4) {
-                niveau++;
-                afficherScoreTemps();
-                activerOutilSuivant();
-            }
-        }
+            zones.forEach(zone => {
+                const tachesSales = zone.querySelectorAll('.tache.sale');
+                if (tachesSales.length > 0 && (outil === 'aspirateur' || outil === 'chiffon' || outil === 'lingette')) {
+                    tachesSales.forEach(tache => tache.remove());
+                    zonesNettoyees++;
+                }
+            });
 
-        // Activer l'outil suivant
-        function activerOutilSuivant() {
-            let outils = Object.keys(outilsDisponibles);
-            for (let i = 0; i < outils.length; i++) {
-                if (outilsDisponibles[outils[i]].niveau === niveau + 1) {
-                    document.querySelector(`button[onclick="utiliserOutil('${outils[i]}')"]`).disabled = false;
-                    break;
+            if (zonesNettoyees > 0) {
+                score += zonesNettoyees * 10;
+                document.getElementById('score').textContent = `Score : ${score}`;
+
+                // Vérifier si le téléphone est trouvé
+                if (score >= 50 && !telephoneTrouve) {
+                    telephoneTrouve = true;
+                    setTimeout(() => {
+                        alert("Félicitations ! Tu as retrouvé ton téléphone !");
+                    }, 100);
                 }
             }
+
+            // Passer au niveau suivant si assez de points
+            if (score >= 100 && niveau === 1) {
+                niveau = 2;
+                document.getElementById('niveau').textContent = `Niveau : ${niveau}`;
+                outils.eponge.active = true;
+                document.querySelector('button[onclick="utiliserOutil(\'eponge\')"]').disabled = false;
+            } else if (score >= 200 && niveau === 2) {
+                niveau = 3;
+                document.getElementById('niveau').textContent = `Niveau : ${niveau}`;
+                outils.lingette.active = true;
+                document.querySelector('button[onclick="utiliserOutil(\'lingette\')"]').disabled = false;
+            } else if (score >= 300 && niveau === 3) {
+                niveau = 4;
+                document.getElementById('niveau').textContent = `Niveau : ${niveau}`;
+                outils.aspirateur.active = true;
+                document.querySelector('button[onclick="utiliserOutil(\'aspirateur\')"]').disabled = false;
+            }
         }
 
-        // Mettre à jour l'affichage du score et du temps
-        function afficherScoreTemps() {
-            document.getElementById('score').textContent = score;
-            document.getElementById('temps').textContent = tempsRestant;
-            document.getElementById('niveau').textContent = niveau;
-        }
-
-        // Lancer le timer
-        function lancerTimer() {
-            intervalleTemps = setInterval(() => {
-                tempsRestant--;
-                afficherScoreTemps();
-
-                if (tempsRestant <= 0) {
-                    clearInterval(intervalleTemps);
-                    document.getElementById('message').textContent = "Temps écoulé ! 😢";
+        // Compteur à rebours
+        function demarrerTimer() {
+            const timerInterval = setInterval(() => {
+                temps--;
+                document.getElementById('timer').textContent = `Temps : ${temps}`;
+                if (temps <= 0) {
+                    clearInterval(timerInterval);
+                    alert("Temps écoulé ! Tu as perdu ton téléphone...");
+                    recommencer();
                 }
             }, 1000);
         }
 
-        // Recommencer le jeu
+        // Recommencer la partie
         function recommencer() {
             score = 0;
-            tempsRestant = 30;
             niveau = 1;
-            objetsTrouves = 0;
-            document.getElementById('message').textContent = "";
-            afficherScoreTemps();
-            afficherZones();
-            clearInterval(intervalleTemps);
-            lancerTimer();
-            
-            // Réactiver les outils de base
-            document.querySelectorAll('#outils button').forEach(btn => {
-                btn.disabled = false;
-            });
-            document.querySelector(`button[onclick="utiliserOutil('chiffon')"]`).disabled = false;
+            temps = 60;
+            telephoneTrouve = false;
+            document.getElementById('score').textContent = `Score : ${score}`;
+            document.getElementById('niveau').textContent = `Niveau : ${niveau}`;
+            document.getElementById('timer').textContent = `Temps : ${temps}`;
+            document.getElementById('telephone-cache').style.display = 'none';
+            creerTaches();
+            demarrerTimer();
         }
+
+        // Initialisation
+        creerTaches();
+        demarrerTimer();
     </script>
 </body>
 </html>
